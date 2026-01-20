@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Guide - Keyword Extractor</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- PDF.js for PDF parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- Mammoth.js for Word docs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <!-- jsPDF for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <a href="#" class="logo">StudyAI<span>.</span></a>
+            <p class="tagline">Extract key concepts from any study material using AI</p>
+        </div>
+    </header>
+
+    <!-- Main App -->
+    <main class="main-app">
+        <div class="container">
+            <!-- Input Section -->
+            <section class="input-section">
+                <div class="section-header">
+                    <span class="step-badge">Step 1</span>
+                    <h2>Add Your Study Material</h2>
+                    <p>Paste text directly or upload a document</p>
+                </div>
+
+                <!-- Tab Navigation -->
+                <div class="input-tabs">
+                    <button class="tab-btn active" data-tab="text">
+                        <span class="tab-icon">📝</span>
+                        Paste Text
+                    </button>
+                    <button class="tab-btn" data-tab="file">
+                        <span class="tab-icon">📁</span>
+                        Upload File
+                    </button>
+                </div>
+
+                <!-- Text Input Tab -->
+                <div class="tab-content active" id="text-tab">
+                    <textarea id="text-input" placeholder="Paste your study material here... (lecture notes, textbook chapters, articles, etc.)"></textarea>
+                    <div class="char-count">
+                        <span id="char-counter">0</span> characters
+                    </div>
+                </div>
+
+                <!-- File Upload Tab -->
+                <div class="tab-content" id="file-tab">
+                    <div class="upload-zone" id="upload-zone">
+                        <div class="upload-icon">📄</div>
+                        <h3>Drag & Drop your file here</h3>
+                        <p>or click to browse</p>
+                        <span class="supported-formats">Supports: PDF, DOCX, TXT</span>
+                        <input type="file" id="file-input" accept=".pdf,.docx,.txt" hidden>
+                    </div>
+                    <div class="file-preview" id="file-preview" style="display: none;">
+                        <div class="file-info">
+                            <span class="file-icon">📄</span>
+                            <div class="file-details">
+                                <span class="file-name" id="file-name">document.pdf</span>
+                                <span class="file-size" id="file-size">2.5 MB</span>
+                            </div>
+                            <button class="remove-file" id="remove-file">✕</button>
+                        </div>
+                        <div class="extracted-text-preview">
+                            <label>Extracted Text Preview:</label>
+                            <div class="preview-text" id="preview-text"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Key Input -->
+                <div class="api-key-section">
+                    <label for="api-key">
+                        <span class="key-icon">🔑</span>
+                        OpenAI API Key
+                        <a href="https://platform.openai.com/api-keys" target="_blank" class="get-key-link">Get your key</a>
+                    </label>
+                    <div class="api-key-input-wrapper">
+                        <input type="password" id="api-key" placeholder="sk-...">
+                        <button class="toggle-visibility" id="toggle-key">👁</button>
+                    </div>
+                    <p class="api-note">Your API key is stored locally and never sent to our servers.</p>
+                </div>
+
+                <!-- Extract Button -->
+                <button class="btn btn-primary btn-extract" id="extract-btn">
+                    <span class="btn-icon">✨</span>
+                    Extract Keywords with AI
+                </button>
+
+                <!-- Loading State -->
+                <div class="loading-state" id="loading-state" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>AI is analyzing your content...</p>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="results-section" style="display: none;">
+                <div class="section-header">
+                    <span class="step-badge">Step 2</span>
+                    <h2>Your Keywords & Study Guide</h2>
+                    <p>Review, study, and export your results</p>
+                </div>
+
+                <!-- View Toggle -->
+                <div class="view-toggle">
+                    <button class="view-btn active" data-view="list">
+                        <span>📋</span> List View
+                    </button>
+                    <button class="view-btn" data-view="cards">
+                        <span>🎴</span> Study Cards
+                    </button>
+                </div>
+
+                <!-- Keywords List View -->
+                <div class="results-view active" id="list-view">
+                    <div class="keywords-summary">
+                        <div class="summary-stat">
+                            <span class="stat-number" id="keyword-count">0</span>
+                            <span class="stat-label">Keywords Found</span>
+                        </div>
+                        <div class="summary-stat">
+                            <span class="stat-number" id="category-count">0</span>
+                            <span class="stat-label">Categories</span>
+                        </div>
+                    </div>
+                    <div class="keywords-container" id="keywords-container">
+                        <!-- Keywords will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Study Cards View -->
+                <div class="results-view" id="cards-view">
+                    <div class="cards-navigation">
+                        <button class="nav-btn" id="prev-card">← Previous</button>
+                        <span class="card-counter">
+                            <span id="current-card">1</span> / <span id="total-cards">10</span>
+                        </span>
+                        <button class="nav-btn" id="next-card">Next →</button>
+                    </div>
+                    <div class="study-card" id="study-card">
+                        <div class="card-inner">
+                            <div class="card-front">
+                                <span class="card-label">Keyword</span>
+                                <h3 id="card-keyword">Loading...</h3>
+                                <p class="flip-hint">Click to flip</p>
+                            </div>
+                            <div class="card-back">
+                                <span class="card-label">Definition</span>
+                                <p id="card-definition">Loading...</p>
+                                <p class="flip-hint">Click to flip</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cards-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="cards-progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export Options -->
+                <div class="export-section">
+                    <h3>Export Your Study Guide</h3>
+                    <div class="export-buttons">
+                        <button class="export-btn" id="copy-btn">
+                            <span>📋</span>
+                            Copy to Clipboard
+                        </button>
+                        <button class="export-btn" id="export-txt-btn">
+                            <span>📄</span>
+                            Download TXT
+                        </button>
+                        <button class="export-btn" id="export-pdf-btn">
+                            <span>📕</span>
+                            Download PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Start Over Button -->
+                <button class="btn btn-secondary" id="start-over-btn">
+                    Start Over with New Material
+                </button>
+            </section>
+        </div>
+    </main>
+
+    <!-- Chrome Extension Banner -->
+    <section class="extension-banner">
+        <div class="container">
+            <div class="banner-content">
+                <div class="banner-icon">🧩</div>
+                <div class="banner-text">
+                    <h3>Get the Chrome Extension!</h3>
+                    <p>Extract keywords from any webpage with just one click</p>
+                </div>
+                <a href="../ai-study-guide-extension/icons/generate-icons.html" class="btn btn-banner" target="_blank">
+                    Download Extension
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Built by <a href="../portfolio/index.html">Daniel Mugo Gatonye</a> | AI-Powered Study Guide Keyword Extractor</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span class="toast-icon">✓</span>
+        <span class="toast-message" id="toast-message">Success!</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

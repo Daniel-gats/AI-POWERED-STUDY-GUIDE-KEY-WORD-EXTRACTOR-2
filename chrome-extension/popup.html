@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=400, initial-scale=1.0">
+    <title>AI Study Guide</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="extension-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🎓</span>
+                <span class="logo-text">StudyAI</span>
+            </div>
+            <button class="settings-btn" id="settings-btn" title="Settings">⚙️</button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Settings Panel (Hidden by default) -->
+            <div class="settings-panel" id="settings-panel">
+                <h3>⚙️ Settings</h3>
+                <div class="form-group">
+                    <label for="api-key">OpenAI API Key</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="api-key" placeholder="sk-...">
+                        <button class="toggle-btn" id="toggle-key">👁</button>
+                    </div>
+                    <a href="https://platform.openai.com/api-keys" target="_blank" class="help-link">Get your API key →</a>
+                </div>
+                <button class="btn btn-save" id="save-settings">Save Settings</button>
+                <button class="btn btn-back" id="back-btn">← Back</button>
+            </div>
+
+            <!-- Input View -->
+            <div class="input-view" id="input-view">
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <button class="action-btn" id="get-selection-btn">
+                        <span class="action-icon">📋</span>
+                        <span>Get Selected Text</span>
+                    </button>
+                    <button class="action-btn" id="get-page-btn">
+                        <span class="action-icon">📄</span>
+                        <span>Get Page Content</span>
+                    </button>
+                </div>
+
+                <!-- Text Input -->
+                <div class="input-section">
+                    <label for="text-input">Study Material</label>
+                    <textarea id="text-input" placeholder="Paste your study material here, or use the buttons above to grab text from the page..."></textarea>
+                    <div class="char-count"><span id="char-count">0</span> characters</div>
+                </div>
+
+                <!-- Extract Button -->
+                <button class="btn btn-primary" id="extract-btn">
+                    <span class="btn-icon">✨</span>
+                    Extract Keywords
+                </button>
+
+                <!-- No API Key Warning -->
+                <div class="warning" id="no-key-warning" style="display: none;">
+                    <span>⚠️</span>
+                    <span>Please add your OpenAI API key in settings</span>
+                </div>
+            </div>
+
+            <!-- Loading View -->
+            <div class="loading-view" id="loading-view" style="display: none;">
+                <div class="spinner"></div>
+                <p>AI is analyzing your content...</p>
+                <p class="loading-tip">This may take a few seconds</p>
+            </div>
+
+            <!-- Results View -->
+            <div class="results-view" id="results-view" style="display: none;">
+                <!-- Results Header -->
+                <div class="results-header">
+                    <div class="results-stats">
+                        <div class="stat">
+                            <span class="stat-num" id="keyword-count">0</span>
+                            <span class="stat-label">Keywords</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-num" id="category-count">0</span>
+                            <span class="stat-label">Categories</span>
+                        </div>
+                    </div>
+                    <div class="view-toggle">
+                        <button class="toggle-btn active" data-view="list" id="list-toggle">📋</button>
+                        <button class="toggle-btn" data-view="cards" id="cards-toggle">🎴</button>
+                    </div>
+                </div>
+
+                <!-- List View -->
+                <div class="keywords-list" id="keywords-list">
+                    <!-- Keywords will be inserted here -->
+                </div>
+
+                <!-- Cards View -->
+                <div class="cards-view" id="cards-view" style="display: none;">
+                    <div class="card-navigation">
+                        <button class="nav-btn" id="prev-card">←</button>
+                        <span class="card-counter"><span id="current-card">1</span>/<span id="total-cards">0</span></span>
+                        <button class="nav-btn" id="next-card">→</button>
+                    </div>
+                    <div class="study-card" id="study-card">
+                        <div class="card-front">
+                            <span class="card-label">KEYWORD</span>
+                            <h3 id="card-term">Term</h3>
+                        </div>
+                        <div class="card-back">
+                            <span class="card-label">DEFINITION</span>
+                            <p id="card-definition">Definition</p>
+                        </div>
+                    </div>
+                    <p class="card-hint">Click card to flip</p>
+                </div>
+
+                <!-- Export Actions -->
+                <div class="export-actions">
+                    <button class="export-btn" id="copy-btn" title="Copy to Clipboard">📋 Copy</button>
+                    <button class="export-btn" id="download-btn" title="Download as TXT">💾 Save</button>
+                    <button class="export-btn" id="open-app-btn" title="Open Full App">🚀 Full App</button>
+                </div>
+
+                <!-- New Extraction -->
+                <button class="btn btn-secondary" id="new-btn">+ New Extraction</button>
+            </div>
+
+            <!-- Error View -->
+            <div class="error-view" id="error-view" style="display: none;">
+                <div class="error-icon">❌</div>
+                <h3>Oops! Something went wrong</h3>
+                <p class="error-message" id="error-message">Error message here</p>
+                <button class="btn btn-secondary" id="retry-btn">Try Again</button>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <span>Built by <a href="https://github.com/Daniel-gats" target="_blank">Daniel Mugo</a></span>
+        </footer>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

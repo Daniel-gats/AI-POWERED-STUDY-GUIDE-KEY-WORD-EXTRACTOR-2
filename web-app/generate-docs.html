@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Documentation PDF</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0891b2 0%, #14b8a6 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.2);
+            max-width: 500px;
+        }
+        h1 { color: #0f172a; margin-bottom: 15px; }
+        p { color: #64748b; margin-bottom: 30px; }
+        .btn {
+            background: linear-gradient(135deg, #0891b2 0%, #14b8a6 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(8,145,178,0.4); }
+        .success { color: #10b981; margin-top: 20px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📄 Documentation Generator</h1>
+        <p>Click the button below to generate and download the complete project documentation as a PDF.</p>
+        <button class="btn" onclick="generatePDF()">Download Documentation PDF</button>
+        <p class="success" id="success">✓ PDF Downloaded Successfully!</p>
+    </div>
+
+    <script>
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            let y = 20;
+            const margin = 20;
+            const pageWidth = doc.internal.pageSize.width;
+            const pageHeight = doc.internal.pageSize.height;
+            const contentWidth = pageWidth - (margin * 2);
+            
+            // Helper function to add new page if needed
+            function checkPage(needed = 20) {
+                if (y > pageHeight - needed) {
+                    doc.addPage();
+                    y = 20;
+                }
+            }
+            
+            // Helper function for section headers
+            function addHeader(text, size = 16) {
+                checkPage(30);
+                doc.setFontSize(size);
+                doc.setTextColor(8, 145, 178);
+                doc.setFont(undefined, 'bold');
+                doc.text(text, margin, y);
+                y += size * 0.5 + 5;
+                doc.setTextColor(0);
+                doc.setFont(undefined, 'normal');
+            }
+            
+            // Helper function for paragraphs
+            function addParagraph(text, indent = 0) {
+                doc.setFontSize(11);
+                doc.setTextColor(50);
+                const lines = doc.splitTextToSize(text, contentWidth - indent);
+                lines.forEach(line => {
+                    checkPage();
+                    doc.text(line, margin + indent, y);
+                    y += 6;
+                });
+                y += 3;
+            }
+            
+            // Helper for bullet points
+            function addBullet(text, indent = 5) {
+                doc.setFontSize(11);
+                checkPage();
+                doc.text('•', margin + indent, y);
+                const lines = doc.splitTextToSize(text, contentWidth - indent - 10);
+                lines.forEach((line, i) => {
+                    checkPage();
+                    doc.text(line, margin + indent + 8, y);
+                    y += 6;
+                });
+                y += 2;
+            }
+            
+            // ============ COVER PAGE ============
+            doc.setFillColor(8, 145, 178);
+            doc.rect(0, 0, pageWidth, 100, 'F');
+            
+            doc.setFontSize(28);
+            doc.setTextColor(255);
+            doc.setFont(undefined, 'bold');
+            doc.text('AI-Powered Study Guide', pageWidth/2, 45, { align: 'center' });
+            doc.setFontSize(18);
+            doc.text('Keyword Extractor', pageWidth/2, 58, { align: 'center' });
+            
+            doc.setFontSize(14);
+            doc.setFont(undefined, 'normal');
+            doc.text('Project Documentation', pageWidth/2, 75, { align: 'center' });
+            
+            y = 120;
+            doc.setTextColor(0);
+            doc.setFontSize(12);
+            doc.text('Version: 1.0.0', margin, y); y += 8;
+            doc.text('Author: Daniel Mugo Gatonye', margin, y); y += 8;
+            doc.text('Email: dmugo577@gmail.com', margin, y); y += 8;
+            doc.text('GitHub: github.com/Daniel-gats', margin, y); y += 8;
+            doc.text('Date: ' + new Date().toLocaleDateString(), margin, y);
+            
+            y = 200;
+            doc.setFontSize(11);
+            doc.setTextColor(100);
+            const desc = 'A web-based application that uses OpenAI GPT to extract key concepts and definitions from study materials, helping students create effective study guides.';
+            const descLines = doc.splitTextToSize(desc, contentWidth);
+            descLines.forEach(line => {
+                doc.text(line, margin, y);
+                y += 6;
+            });
+            
+            // ============ TABLE OF CONTENTS ============
+            doc.addPage();
+            y = 20;
+            addHeader('Table of Contents', 20);
+            y += 5;
+            
+            const toc = [
+                '1. Project Overview',
+                '2. Features',
+                '3. Technology Stack',
+                '4. Installation & Setup',
+                '5. File Structure',
+                '6. User Guide',
+                '7. API Integration',
+                '8. Code Documentation',
+                '9. Troubleshooting',
+                '10. Future Enhancements',
+                '11. License & Credits'
+            ];
+            
+            doc.setFontSize(12);
+            doc.setTextColor(50);
+            toc.forEach(item => {
+                doc.text(item, margin, y);
+                y += 10;
+            });
+            
+            // ============ 1. PROJECT OVERVIEW ============
+            doc.addPage();
+            y = 20;
+            addHeader('1. Project Overview', 18);
+            
+            addParagraph('The AI-Powered Study Guide Keyword Extractor is a modern web application designed to help students and learners extract key concepts from their study materials using artificial intelligence.');
+            
+            addParagraph('The application leverages OpenAI\'s GPT-3.5-turbo model to analyze text content and identify important keywords, terms, and concepts, providing clear definitions for each. This helps students create comprehensive study guides quickly and efficiently.');
+            
+            addHeader('1.1 Problem Statement', 14);
+            addParagraph('Students often spend significant time manually identifying key concepts from textbooks, lecture notes, and articles. This process is time-consuming and may result in missing important information.');
+            
+            addHeader('1.2 Solution', 14);
+            addParagraph('This application automates the keyword extraction process using AI, saving time and ensuring comprehensive coverage of study material. Users can input text directly or upload documents, and receive organized, categorized keywords with definitions.');
+            
+            // ============ 2. FEATURES ============
+            doc.addPage();
+            y = 20;
+            addHeader('2. Features', 18);
+            
+            addHeader('2.1 Input Methods', 14);
+            addBullet('Text Input: Paste study material directly into the text area');
+            addBullet('File Upload: Support for PDF, DOCX, and TXT files');
+            addBullet('Drag & Drop: Easy file upload with drag and drop functionality');
+            addBullet('Character Counter: Real-time character count display');
+            
+            addHeader('2.2 AI Processing', 14);
+            addBullet('OpenAI GPT-3.5-turbo integration for intelligent analysis');
+            addBullet('Automatic categorization of keywords');
+            addBullet('Clear, concise definitions for each term');
+            addBullet('Context-aware extraction based on study material');
+            
+            addHeader('2.3 Study Tools', 14);
+            addBullet('List View: Organized display of keywords by category');
+            addBullet('Study Cards: Interactive flip cards for memorization');
+            addBullet('Keyboard Navigation: Arrow keys and spacebar for cards');
+            addBullet('Progress Tracking: Visual progress bar for card review');
+            
+            addHeader('2.4 Export Options', 14);
+            addBullet('Copy to Clipboard: One-click copy of all content');
+            addBullet('TXT Export: Download formatted text file');
+            addBullet('PDF Export: Professional PDF study guide');
+            
+            // ============ 3. TECHNOLOGY STACK ============
+            doc.addPage();
+            y = 20;
+            addHeader('3. Technology Stack', 18);
+            
+            addHeader('3.1 Frontend', 14);
+            addBullet('HTML5: Semantic markup structure');
+            addBullet('CSS3: Modern styling with CSS variables, flexbox, grid');
+            addBullet('JavaScript (ES6+): Application logic and interactivity');
+            
+            addHeader('3.2 External Libraries', 14);
+            addBullet('PDF.js (v3.11.174): PDF text extraction');
+            addBullet('Mammoth.js (v1.6.0): Word document parsing');
+            addBullet('jsPDF (v2.5.1): PDF generation for exports');
+            addBullet('Google Fonts: Inter and Playfair Display typography');
+            
+            addHeader('3.3 API', 14);
+            addBullet('OpenAI Chat Completions API');
+            addBullet('Model: gpt-3.5-turbo');
+            addBullet('RESTful API communication via Fetch API');
+            
+            addHeader('3.4 Storage', 14);
+            addBullet('LocalStorage: API key persistence');
+            addBullet('Client-side only: No server or database required');
+            
+            // ============ 4. INSTALLATION & SETUP ============
+            doc.addPage();
+            y = 20;
+            addHeader('4. Installation & Setup', 18);
+            
+            addHeader('4.1 Requirements', 14);
+            addBullet('Modern web browser (Chrome, Firefox, Edge, Safari)');
+            addBullet('OpenAI API key (obtain from platform.openai.com)');
+            addBullet('Internet connection for API calls and CDN resources');
+            
+            addHeader('4.2 Installation Steps', 14);
+            addParagraph('1. Download or clone the project files');
+            addParagraph('2. Ensure all three files are in the same directory:');
+            addBullet('index.html', 10);
+            addBullet('styles.css', 10);
+            addBullet('app.js', 10);
+            addParagraph('3. Open index.html in your web browser');
+            addParagraph('4. Enter your OpenAI API key when prompted');
+            
+            addHeader('4.3 Getting an OpenAI API Key', 14);
+            addParagraph('1. Visit https://platform.openai.com/signup');
+            addParagraph('2. Create an account or sign in');
+            addParagraph('3. Navigate to API Keys section');
+            addParagraph('4. Click "Create new secret key"');
+            addParagraph('5. Copy the key and paste it into the application');
+            
+            addHeader('4.4 API Key Security', 14);
+            addParagraph('Your API key is stored locally in your browser\'s localStorage. It is never sent to any server other than OpenAI\'s API. For production use, consider implementing a backend proxy to protect your API key.');
+            
+            // ============ 5. FILE STRUCTURE ============
+            doc.addPage();
+            y = 20;
+            addHeader('5. File Structure', 18);
+            
+            doc.setFontSize(10);
+            doc.setFont('courier', 'normal');
+            const structure = [
+                'ai-study-guide/',
+                '├── index.html          # Main HTML structure',
+                '├── styles.css          # All CSS styling',
+                '├── app.js              # JavaScript application logic',
+                '└── generate-docs.html  # Documentation generator'
+            ];
+            structure.forEach(line => {
+                checkPage();
+                doc.text(line, margin, y);
+                y += 7;
+            });
+            doc.setFont('helvetica', 'normal');
+            y += 10;
+            
+            addHeader('5.1 index.html', 14);
+            addParagraph('Contains the complete HTML structure including header, main application sections (input and results), and footer. Links to external CDN resources for PDF.js, Mammoth.js, jsPDF, and Google Fonts.');
+            
+            addHeader('5.2 styles.css', 14);
+            addParagraph('Comprehensive stylesheet with CSS custom properties (variables) for theming, responsive design breakpoints, animations, and all component styles. Uses a blue/teal color scheme.');
+            
+            addHeader('5.3 app.js', 14);
+            addParagraph('Main application logic including DOM manipulation, event handlers, file processing, API integration, study card functionality, and export features. Uses ES6+ features and async/await for API calls.');
+            
+            // ============ 6. USER GUIDE ============
+            doc.addPage();
+            y = 20;
+            addHeader('6. User Guide', 18);
+            
+            addHeader('6.1 Adding Study Material', 14);
+            addParagraph('Option A - Paste Text:');
+            addBullet('Click the "Paste Text" tab');
+            addBullet('Paste or type your study material in the text area');
+            addBullet('Character count updates automatically');
+            
+            y += 3;
+            addParagraph('Option B - Upload File:');
+            addBullet('Click the "Upload File" tab');
+            addBullet('Drag and drop a file or click to browse');
+            addBullet('Supported formats: PDF, DOCX, TXT');
+            addBullet('Preview of extracted text will be shown');
+            
+            addHeader('6.2 Extracting Keywords', 14);
+            addBullet('Enter your OpenAI API key in the designated field');
+            addBullet('Click "Extract Keywords with AI"');
+            addBullet('Wait for the AI to process (usually 5-15 seconds)');
+            addBullet('Results will appear automatically');
+            
+            addHeader('6.3 Studying with Results', 14);
+            addParagraph('List View:');
+            addBullet('Keywords organized by category');
+            addBullet('Each keyword shows term and definition');
+            addBullet('Scroll through all extracted content');
+            
+            y += 3;
+            addParagraph('Study Cards:');
+            addBullet('Click card to flip between term and definition');
+            addBullet('Use arrow keys (← →) to navigate');
+            addBullet('Press spacebar to flip current card');
+            addBullet('Progress bar shows review progress');
+            
+            addHeader('6.4 Exporting Your Study Guide', 14);
+            addBullet('Copy to Clipboard: Copies formatted text');
+            addBullet('Download TXT: Saves as study-guide.txt');
+            addBullet('Download PDF: Creates professional PDF document');
+            
+            // ============ 7. API INTEGRATION ============
+            doc.addPage();
+            y = 20;
+            addHeader('7. API Integration', 18);
+            
+            addHeader('7.1 OpenAI API Configuration', 14);
+            addParagraph('The application uses the following API settings:');
+            addBullet('Endpoint: https://api.openai.com/v1/chat/completions');
+            addBullet('Model: gpt-3.5-turbo');
+            addBullet('Temperature: 0.7 (balanced creativity)');
+            addBullet('Max Tokens: 2000');
+            
+            addHeader('7.2 Request Format', 14);
+            addParagraph('The application sends a structured prompt to the API requesting keyword extraction in JSON format. The system message establishes the AI as an expert educator.');
+            
+            addHeader('7.3 Response Format', 14);
+            addParagraph('Expected JSON response structure:');
+            doc.setFontSize(9);
+            doc.setFont('courier', 'normal');
+            const jsonExample = [
+                '{',
+                '  "categories": [',
+                '    {',
+                '      "name": "Category Name",',
+                '      "icon": "emoji",',
+                '      "keywords": [',
+                '        {',
+                '          "term": "Keyword",',
+                '          "definition": "Definition..."',
+                '        }',
+                '      ]',
+                '    }',
+                '  ]',
+                '}'
+            ];
+            jsonExample.forEach(line => {
+                checkPage();
+                doc.text(line, margin + 10, y);
+                y += 5;
+            });
+            doc.setFont('helvetica', 'normal');
+            y += 10;
+            
+            addHeader('7.4 Error Handling', 14);
+            addBullet('Invalid API key: Displays authentication error');
+            addBullet('Rate limiting: Shows appropriate message');
+            addBullet('Network errors: Graceful failure with retry option');
+            addBullet('Parse errors: Falls back with error notification');
+            
+            // ============ 8. CODE DOCUMENTATION ============
+            doc.addPage();
+            y = 20;
+            addHeader('8. Code Documentation', 18);
+            
+            addHeader('8.1 Main Functions', 14);
+            
+            addParagraph('initTabs() - Initializes tab navigation for input methods');
+            addParagraph('initTextInput() - Sets up text area with character counting');
+            addParagraph('initFileUpload() - Configures drag-drop and file selection');
+            addParagraph('handleFile(file) - Processes uploaded files by type');
+            addParagraph('extractTextFromPDF(file) - Uses PDF.js for PDF parsing');
+            addParagraph('extractTextFromDocx(file) - Uses Mammoth for Word docs');
+            addParagraph('extractKeywords() - Main function to call OpenAI API');
+            addParagraph('callOpenAI(text, apiKey) - API communication handler');
+            addParagraph('displayResults(data) - Renders extracted keywords');
+            addParagraph('setupStudyCards(categories) - Initializes flashcard system');
+            addParagraph('updateCard() - Updates current flashcard display');
+            addParagraph('generateTextExport() - Creates formatted text output');
+            addParagraph('generatePDFExport() - Creates PDF using jsPDF');
+            addParagraph('showToast(message, type) - Displays notifications');
+            
+            addHeader('8.2 Global State', 14);
+            addBullet('extractedKeywords: Array of extracted keyword data');
+            addBullet('currentCardIndex: Current flashcard position');
+            addBullet('extractedText: Text content for processing');
+            addBullet('allCards: Flattened array of all keywords for cards');
+            
+            // ============ 9. TROUBLESHOOTING ============
+            doc.addPage();
+            y = 20;
+            addHeader('9. Troubleshooting', 18);
+            
+            addHeader('9.1 Common Issues', 14);
+            
+            addParagraph('Issue: "Invalid API key" error');
+            addBullet('Verify your API key is correct');
+            addBullet('Check that the key has not expired');
+            addBullet('Ensure you have API credits available');
+            
+            addParagraph('Issue: File upload not working');
+            addBullet('Verify file format (PDF, DOCX, or TXT only)');
+            addBullet('Check file size (very large files may timeout)');
+            addBullet('Try a different browser');
+            
+            addParagraph('Issue: PDF text extraction is garbled');
+            addBullet('Some PDFs use image-based text (not supported)');
+            addBullet('Try converting PDF to DOCX first');
+            addBullet('Copy-paste text manually as alternative');
+            
+            addParagraph('Issue: Keywords not relevant');
+            addBullet('Provide more context in your study material');
+            addBullet('Ensure text is clear and well-formatted');
+            addBullet('Try with shorter, focused content');
+            
+            addHeader('9.2 Browser Compatibility', 14);
+            addBullet('Chrome 80+: Full support');
+            addBullet('Firefox 75+: Full support');
+            addBullet('Edge 80+: Full support');
+            addBullet('Safari 13+: Full support');
+            addBullet('Internet Explorer: Not supported');
+            
+            // ============ 10. FUTURE ENHANCEMENTS ============
+            doc.addPage();
+            y = 20;
+            addHeader('10. Future Enhancements', 18);
+            
+            addHeader('10.1 Planned Features', 14);
+            addBullet('Quiz Mode: Generate multiple choice questions');
+            addBullet('Spaced Repetition: Smart review scheduling');
+            addBullet('Cloud Sync: Save study guides to account');
+            addBullet('Collaboration: Share guides with classmates');
+            addBullet('More AI Models: Support for Claude, Gemini');
+            addBullet('Offline Mode: Service worker for offline use');
+            addBullet('Voice Input: Speech-to-text for notes');
+            addBullet('Highlighting: Mark important keywords');
+            
+            addHeader('10.2 Technical Improvements', 14);
+            addBullet('Backend proxy for API key security');
+            addBullet('Database for study guide storage');
+            addBullet('Progressive Web App (PWA) support');
+            addBullet('Unit and integration testing');
+            addBullet('Performance optimization');
+            
+            // ============ 11. LICENSE & CREDITS ============
+            doc.addPage();
+            y = 20;
+            addHeader('11. License & Credits', 18);
+            
+            addHeader('11.1 License', 14);
+            addParagraph('This project is released under the MIT License. You are free to use, modify, and distribute this software for personal or commercial purposes.');
+            
+            addHeader('11.2 Credits', 14);
+            addParagraph('Developer: Daniel Mugo Gatonye');
+            addParagraph('Email: dmugo577@gmail.com');
+            addParagraph('GitHub: github.com/Daniel-gats');
+            
+            addHeader('11.3 Third-Party Libraries', 14);
+            addBullet('PDF.js - Mozilla Foundation (Apache 2.0)');
+            addBullet('Mammoth.js - Michael Williamson (BSD-2)');
+            addBullet('jsPDF - Parallax Inc (MIT)');
+            addBullet('Google Fonts - Google (Open Font License)');
+            
+            addHeader('11.4 Acknowledgments', 14);
+            addParagraph('Special thanks to OpenAI for providing the GPT API that powers the intelligent keyword extraction feature of this application.');
+            
+            y += 20;
+            checkPage(40);
+            doc.setFillColor(8, 145, 178);
+            doc.rect(margin, y, contentWidth, 0.5, 'F');
+            y += 15;
+            
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text('Thank you for using AI Study Guide Keyword Extractor!', pageWidth/2, y, { align: 'center' });
+            y += 8;
+            doc.text('For support or feedback, contact: dmugo577@gmail.com', pageWidth/2, y, { align: 'center' });
+            
+            // Save PDF
+            doc.save('AI-Study-Guide-Documentation.pdf');
+            
+            // Show success
+            document.getElementById('success').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

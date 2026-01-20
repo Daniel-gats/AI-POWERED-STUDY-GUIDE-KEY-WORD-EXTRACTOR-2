@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Installation Guide - AI Study Guide Extension</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0891b2 0%, #14b8a6 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        .container {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.2);
+            max-width: 550px;
+        }
+        .icon { font-size: 4rem; margin-bottom: 20px; }
+        h1 { color: #0f172a; margin-bottom: 10px; font-size: 1.8rem; }
+        p { color: #64748b; margin-bottom: 30px; line-height: 1.6; }
+        .btn {
+            background: linear-gradient(135deg, #0891b2 0%, #14b8a6 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+        .btn:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 15px 40px rgba(8,145,178,0.4); 
+        }
+        .btn-secondary {
+            background: white;
+            color: #0891b2;
+            border: 2px solid #0891b2;
+        }
+        .success { 
+            color: #10b981; 
+            margin-top: 20px; 
+            display: none;
+            font-weight: 600;
+        }
+        .features {
+            text-align: left;
+            background: #f0fdfa;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        .features h3 { color: #0891b2; margin-bottom: 10px; font-size: 1rem; }
+        .features li { color: #334155; margin-bottom: 8px; margin-left: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">📋</div>
+        <h1>Installation Guide PDF</h1>
+        <p>Download the complete installation guide for the AI Study Guide Chrome Extension</p>
+        
+        <div class="features">
+            <h3>PDF Includes:</h3>
+            <ul>
+                <li>System requirements</li>
+                <li>Step-by-step installation</li>
+                <li>Icon setup instructions</li>
+                <li>API key configuration</li>
+                <li>Usage guide with screenshots</li>
+                <li>Troubleshooting tips</li>
+            </ul>
+        </div>
+        
+        <button class="btn" onclick="generatePDF()">📥 Download Installation Guide</button>
+        <br>
+        <button class="btn btn-secondary" onclick="window.open('generate-icons.html')">🎨 Generate Icons</button>
+        
+        <p class="success" id="success">✓ PDF Downloaded Successfully!</p>
+    </div>
+
+    <script>
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            let y = 20;
+            const margin = 20;
+            const pageWidth = doc.internal.pageSize.width;
+            const pageHeight = doc.internal.pageSize.height;
+            const contentWidth = pageWidth - (margin * 2);
+            
+            function checkPage(needed = 25) {
+                if (y > pageHeight - needed) {
+                    doc.addPage();
+                    y = 20;
+                }
+            }
+            
+            function addTitle(text, size = 16) {
+                checkPage(30);
+                doc.setFontSize(size);
+                doc.setTextColor(8, 145, 178);
+                doc.setFont(undefined, 'bold');
+                doc.text(text, margin, y);
+                y += size * 0.6 + 5;
+                doc.setTextColor(0);
+                doc.setFont(undefined, 'normal');
+            }
+            
+            function addText(text, indent = 0) {
+                doc.setFontSize(11);
+                doc.setTextColor(50);
+                const lines = doc.splitTextToSize(text, contentWidth - indent);
+                lines.forEach(line => {
+                    checkPage();
+                    doc.text(line, margin + indent, y);
+                    y += 6;
+                });
+                y += 3;
+            }
+            
+            function addStep(num, text) {
+                checkPage();
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'bold');
+                doc.setTextColor(8, 145, 178);
+                doc.text(`Step ${num}:`, margin, y);
+                doc.setFont(undefined, 'normal');
+                doc.setTextColor(50);
+                const lines = doc.splitTextToSize(text, contentWidth - 25);
+                doc.text(lines[0], margin + 25, y);
+                y += 6;
+                if (lines.length > 1) {
+                    lines.slice(1).forEach(line => {
+                        doc.text(line, margin + 25, y);
+                        y += 6;
+                    });
+                }
+                y += 4;
+            }
+            
+            function addBullet(text) {
+                checkPage();
+                doc.setFontSize(11);
+                doc.text('•', margin + 5, y);
+                const lines = doc.splitTextToSize(text, contentWidth - 15);
+                lines.forEach((line, i) => {
+                    doc.text(line, margin + 12, y);
+                    y += 6;
+                });
+                y += 2;
+            }
+            
+            // ============ COVER ============
+            doc.setFillColor(8, 145, 178);
+            doc.rect(0, 0, pageWidth, 80, 'F');
+            
+            doc.setFontSize(24);
+            doc.setTextColor(255);
+            doc.setFont(undefined, 'bold');
+            doc.text('AI Study Guide', pageWidth/2, 35, { align: 'center' });
+            doc.setFontSize(16);
+            doc.text('Chrome Extension', pageWidth/2, 48, { align: 'center' });
+            doc.setFontSize(14);
+            doc.setFont(undefined, 'normal');
+            doc.text('Installation Guide', pageWidth/2, 65, { align: 'center' });
+            
+            y = 100;
+            doc.setTextColor(0);
+            doc.setFontSize(12);
+            doc.text('Version: 1.0.0', margin, y); y += 8;
+            doc.text('Author: Daniel Mugo Gatonye', margin, y); y += 8;
+            doc.text('Email: dmugo577@gmail.com', margin, y); y += 8;
+            doc.text('Date: ' + new Date().toLocaleDateString(), margin, y);
+            
+            // ============ REQUIREMENTS ============
+            doc.addPage();
+            y = 20;
+            addTitle('1. System Requirements', 18);
+            
+            addText('Before installing the extension, ensure you have:');
+            y += 5;
+            addBullet('Google Chrome browser (version 88 or higher)');
+            addBullet('Windows 10/11, macOS, or Linux operating system');
+            addBullet('Internet connection for API calls');
+            addBullet('OpenAI API key (instructions provided below)');
+            
+            // ============ DOWNLOAD ICONS ============
+            y += 10;
+            addTitle('2. Generate Extension Icons', 18);
+            
+            addText('The extension requires icon files in PNG format. Use our icon generator:');
+            y += 5;
+            
+            addStep(1, 'Open the icons folder in the extension directory');
+            addStep(2, 'Double-click "generate-icons.html" to open in browser');
+            addStep(3, 'Click "Download All Icons" button');
+            addStep(4, 'Save the 4 PNG files (icon16, icon32, icon48, icon128) to the icons folder');
+            
+            addText('Make sure all icons are saved as:', 5);
+            addBullet('icon16.png (16x16 pixels)');
+            addBullet('icon32.png (32x32 pixels)');
+            addBullet('icon48.png (48x48 pixels)');
+            addBullet('icon128.png (128x128 pixels)');
+            
+            // ============ INSTALL EXTENSION ============
+            doc.addPage();
+            y = 20;
+            addTitle('3. Install Extension in Chrome', 18);
+            
+            addStep(1, 'Open Google Chrome browser');
+            addStep(2, 'Type "chrome://extensions" in the address bar and press Enter');
+            addStep(3, 'Enable "Developer mode" by clicking the toggle in the top-right corner');
+            addStep(4, 'Click the "Load unpacked" button that appears');
+            addStep(5, 'Navigate to and select the "ai-study-guide-extension" folder');
+            addStep(6, 'Click "Select Folder" to load the extension');
+            
+            y += 5;
+            addText('The extension icon (🎓) should now appear in your Chrome toolbar!');
+            
+            addText('If you don\'t see it, click the puzzle piece icon in the toolbar and pin the AI Study Guide extension.');
+            
+            // ============ API KEY ============
+            y += 10;
+            addTitle('4. Configure OpenAI API Key', 18);
+            
+            addText('The extension requires an OpenAI API key to function:');
+            y += 5;
+            
+            addStep(1, 'Visit https://platform.openai.com and sign up or log in');
+            addStep(2, 'Navigate to the API Keys section in your account');
+            addStep(3, 'Click "Create new secret key"');
+            addStep(4, 'Copy the generated key (starts with "sk-")');
+            addStep(5, 'Click the extension icon in Chrome');
+            addStep(6, 'Click the ⚙️ settings button');
+            addStep(7, 'Paste your API key and click "Save Settings"');
+            
+            y += 5;
+            addText('Note: Your API key is stored securely in your browser and never shared.');
+            
+            // ============ USAGE ============
+            doc.addPage();
+            y = 20;
+            addTitle('5. How to Use', 18);
+            
+            addText('Method 1: Paste Text Directly');
+            addBullet('Click the extension icon');
+            addBullet('Paste your study material in the text area');
+            addBullet('Click "Extract Keywords"');
+            
+            y += 5;
+            addText('Method 2: Get Selected Text from Page');
+            addBullet('Highlight/select text on any webpage');
+            addBullet('Click the extension icon');
+            addBullet('Click "Get Selected Text" button');
+            addBullet('Click "Extract Keywords"');
+            
+            y += 5;
+            addText('Method 3: Analyze Entire Page');
+            addBullet('Navigate to a webpage with study content');
+            addBullet('Click the extension icon');
+            addBullet('Click "Get Page Content" button');
+            addBullet('Click "Extract Keywords"');
+            
+            // ============ FEATURES ============
+            y += 10;
+            addTitle('6. Features', 18);
+            
+            addBullet('List View: See all keywords organized by category');
+            addBullet('Study Cards: Flip cards to test your knowledge');
+            addBullet('Copy: Copy all keywords to clipboard');
+            addBullet('Download: Save as text file');
+            addBullet('Full App: Open expanded version in new tab');
+            
+            // ============ TROUBLESHOOTING ============
+            doc.addPage();
+            y = 20;
+            addTitle('7. Troubleshooting', 18);
+            
+            addText('Extension not appearing?');
+            addBullet('Make sure Developer mode is enabled');
+            addBullet('Try reloading the extension');
+            addBullet('Check that all icon files exist in the icons folder');
+            
+            y += 5;
+            addText('API key error?');
+            addBullet('Verify your key is correct (starts with "sk-")');
+            addBullet('Check you have API credits in your OpenAI account');
+            addBullet('Ensure the key hasn\'t expired');
+            
+            y += 5;
+            addText('Cannot get text from page?');
+            addBullet('Some pages (like chrome:// URLs) are restricted');
+            addBullet('Try on a regular website');
+            addBullet('Refresh the page and try again');
+            
+            // ============ CONTACT ============
+            y += 15;
+            addTitle('8. Support & Contact', 18);
+            
+            addText('For questions, issues, or feature requests:');
+            y += 5;
+            addBullet('Email: dmugo577@gmail.com');
+            addBullet('GitHub: github.com/Daniel-gats');
+            
+            y += 20;
+            doc.setFillColor(8, 145, 178);
+            doc.rect(margin, y, contentWidth, 0.5, 'F');
+            y += 15;
+            
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text('Thank you for using AI Study Guide Extension!', pageWidth/2, y, { align: 'center' });
+            
+            // Save
+            doc.save('AI-Study-Guide-Extension-Installation-Guide.pdf');
+            document.getElementById('success').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

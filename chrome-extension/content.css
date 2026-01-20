@@ -1,0 +1,54 @@
+/* ===================================
+   AI Study Guide Extension - Content Styles
+   =================================== */
+
+/* Floating button styles (injected into pages) */
+#ai-study-guide-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #0891b2 0%, #14b8a6 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(8, 145, 178, 0.4);
+    z-index: 999999;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: none;
+    outline: none;
+}
+
+#ai-study-guide-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(8, 145, 178, 0.5);
+}
+
+#ai-study-guide-btn:active {
+    transform: scale(0.95);
+}
+
+/* Tooltip */
+#ai-study-guide-btn::after {
+    content: 'Extract Keywords';
+    position: absolute;
+    right: 60px;
+    background: #0f172a;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+
+#ai-study-guide-btn:hover::after {
+    opacity: 1;
+}
