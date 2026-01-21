@@ -102,17 +102,76 @@ AI-STUDY-GUIDE-PROJECT/
 - **PDF Export**: jsPDF
 - **Chrome Extension**: Manifest V3
 
-## 📸 Screenshots
+## 📸 Screenshots & Demo
 
-### Web Application
-- Modern, responsive design
-- Blue/Teal color scheme
-- Intuitive user interface
+### 🌐 Web Application
 
-### Chrome Extension
-- Compact popup interface
-- Quick access to all features
-- Seamless browser integration
+<table>
+<tr>
+<td width="50%">
+
+**Input Section**
+- Paste text or upload files (PDF, DOCX, TXT)
+- Enter OpenAI API key
+- Click to extract keywords
+
+</td>
+<td width="50%">
+
+**Results Section**
+- Keywords organized by category
+- Interactive study flashcards
+- Export as PDF, TXT, or copy
+
+</td>
+</tr>
+</table>
+
+### 🧩 Chrome Extension
+
+<table>
+<tr>
+<td width="33%">
+
+**Quick Actions**
+- Get selected text from any page
+- Analyze entire webpage
+- Paste text directly
+
+</td>
+<td width="33%">
+
+**Results View**
+- Categorized keywords
+- Flip study cards
+- Mini progress tracker
+
+</td>
+<td width="33%">
+
+**Export Options**
+- Copy to clipboard
+- Download as TXT
+- Open full app
+
+</td>
+</tr>
+</table>
+
+### 🎬 How It Works
+
+```
+1. 📝 Add study material (paste or upload)
+2. 🔑 Enter OpenAI API key
+3. ✨ Click "Extract Keywords"
+4. 📚 Review keywords & definitions
+5. 🎴 Study with flashcards
+6. 💾 Export your study guide
+```
+
+### 🔗 Live Demo
+
+👉 **[Try the Web App](https://daniel-gats.github.io/AI-POWERED-STUDY-GUIDE-KEY-WORD-EXTRACTOR-2/web-app/)**
 
 ## 🤝 Contributing
 
